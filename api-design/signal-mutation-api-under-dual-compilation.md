@@ -8,9 +8,9 @@ case: tokio-rs/topcoat#175
 status: implemented
 created: 2026-07-27
 updated: 2026-07-28
-words: 12975
+words: 13690
 code_lines: 197
-reading_minutes: 69
+reading_minutes: 73
 tags: [rust, api-design, compilers, reactivity, javascript]
 translations: [ru]
 ---
@@ -20,7 +20,9 @@ translations: [ru]
 > **Category:** API design.
 > **Subject:** how the shape of a write API for reactive state is decided by the compilation model underneath it, not by taste.
 > **Case material:** [tokio-rs/topcoat](https://github.com/tokio-rs/topcoat), issue [#175](https://github.com/tokio-rs/topcoat/issues/175), "add utility methods for signals with primitive types".
-> **Length:** 12975 words, 197 lines of code. Reading time about 69 minutes; about 12 for the shortest path in 0.2.
+> **Length:** 13690 words, 197 lines of code. Reading time about 73 minutes; about 10 for the shortest path in 0.2.
+
+A four-line issue: `Signal<bool>` could have a `.toggle()`. A five-minute change, unless you happen to know that the expression holding that call is compiled twice, once into Rust and once into JavaScript, out of the same piece of source text, and that nothing in the build ever checks that the two halves agree on the name. What follows is what had to be read before 72 lines could be written with any confidence, why three of the four obvious designs are unavailable before a line of code exists, and what happened when the patch was accepted on a two-word review.
 
 ## 0. Preface
 
@@ -30,7 +32,7 @@ A design study, not a tutorial. It takes one small feature request in one framew
 
 Topcoat is used throughout as case material because it makes that two-target model unusually explicit. Nothing here depends on liking that framework; the reasoning applies to any system that emits a second language out of Rust source.
 
-**The verdict, before the reasoning.** The request is answered by per-type methods on the signal surrogate, mirrored one-for-one in the browser runtime: about 70 lines of implementation, none of which touches the expression compiler. The two designs a Rust programmer would reach for first are both unavailable, and not for reasons of taste: assignment operators do not exist in this expression language, and mutable references cannot be made to work in the target language without inventing an end-of-borrow it does not have. Sections 2.3 and 2.6 work through both; section 3 states them as constraints C2 and C3. A general mapping-closure primitive is the right next step, but it belongs to its own issue rather than to this patch. Everything after this paragraph is the evidence for those four sentences.
+**The verdict, before the reasoning.** The request is answered by per-type methods on the signal surrogate, mirrored one-for-one in the browser runtime: 72 lines of implementation, none of which touches the expression compiler. The two designs a Rust programmer would reach for first are both unavailable, and not for reasons of taste: assignment operators do not exist in this expression language, and mutable references cannot be made to work in the target language without inventing an end-of-borrow it does not have. Sections 2.3 and 2.6 work through both; section 3 states them as constraints C2 and C3. A general mapping-closure primitive is the right next step, but it belongs to its own issue rather than to this patch. Everything after this paragraph is the evidence for those four sentences.
 
 One piece of context before anything else, because it is the premise of everything that follows. A Rust web framework that wants interactivity in the browser has two options: ship a wasm bundle and run Rust there, or compile the interactive fragments to JavaScript and ship those. Topcoat took the second road. The price is the subject of this article: two targets, one source text, and a vocabulary that has to mean the same thing in both. The payoff is that a page carries a few hundred bytes of generated JavaScript instead of a multi-megabyte binary, with no client build step. Whether that trade is worth it is not the question here. What it *costs at the API design level* is.
 
@@ -160,7 +162,7 @@ The surrogate is where the *restricted* API lives. `f64` in Rust has hundreds of
 
 That last sentence is the design decision the whole crate is built on, and it is worth stopping on, because the obvious alternatives both fail. Why not simply use `f64` directly and let the macro reject the methods it cannot translate? Two reasons, and they compose.
 
-The first is a language rule. You cannot add inherent methods to a primitive or to any type you do not own, so a vocabulary implemented "directly on `f64`" would have to be a trait. The second reason is the one that actually decides it: **a trait can only add, never subtract**. If the vocabulary were `trait Vocabulary for f64`, then `f64`'s three hundred inherent methods would still be in scope at every call site, and `count.get().sqrt()` would compile happily on the server and explode in the browser, where no `sqrt` exists on the surrogate class. A newtype has exactly the methods you gave it and not one more. It converts "the macro must remember to reject this" into "the type checker cannot express this", which is the difference between a rule and a wall.
+The first is a language rule. You cannot add inherent methods to a primitive or to any type you do not own, so a vocabulary implemented "directly on `f64`" would have to be a trait. The second reason is the one that actually decides it: **a trait can only add, never subtract**. If the vocabulary were `trait Vocabulary for f64`, then `f64`'s three hundred inherent methods would still be in scope at every call site, and `count.get().sqrt()` would compile happily on the server and explode in the browser, where no `sqrt` exists on the surrogate class. A newtype has exactly the methods you gave it and not one more. It converts "the macro must remember to reject this" into "the type checker cannot express this", and the practical difference is who has to be exhaustive: a rejection list has to anticipate every method that must not translate, and it is wrong the day the standard library adds one, whereas a newtype is wrong only about methods somebody deliberately wrote on it.
 
 The price of that choice is visible everywhere in the crate: three macros to generate the conversions, a mirror class per type in TypeScript, and a hard ceiling on how fast the vocabulary can grow. The benefit is that a mistranslation is usually not a possible program. For a system whose failures would otherwise appear only in a browser, at click time, in production, that is a good trade, and recognising it is what makes the rest of this article's constraints feel inevitable rather than arbitrary.
 
@@ -329,7 +331,7 @@ Rust allows inherent impls on concrete instantiations (`impl SignalSurrogate<boo
 
 ### The eight constraints in one breath
 
-Before moving on, it is worth being able to state them without looking. If you can reconstruct this list from memory, the rest of the article is a formality.
+One line each, because the rest of the article uses them as addresses rather than as arguments. From section 5 onwards a design is rejected by naming a constraint and stopping, and that only works if the label brings the constraint back with it.
 
 | | One sentence |
 |---|---|
@@ -499,7 +501,7 @@ Option B is worth raising in a comment on the issue as a follow-up, not folded i
 
 ### What it actually costs
 
-"About sixty lines" is the kind of number that should never appear without a breakdown, because the implementation is rarely where the work is. The estimate is on the left, what the patch actually contains on the right, counted as added lines from the commit.
+"About fifty lines of implementation" is the kind of number that should never appear without a breakdown, because the implementation is rarely where the work is. The estimate is on the left, what the patch actually contains on the right, both counted as added lines. The estimate totals 162 lines; the patch came to 234.
 
 | Artifact | Estimate | Actual | Note |
 |---|---|---|---|
@@ -646,6 +648,8 @@ After:
 <button @click=$(|_e| count.increment())>"increment"</button>
 ```
 
+Worth stating what this before-and-after does not show, because it is the point of the whole section. Both versions compile to a call on the same object through the same code path; the second is shorter, and that is the entire user-visible gain. What the reader cannot see from either line is which of them is checked end to end, and the answer is neither: the compiler copies whichever name is written, and C1 is what decides whether the copy on the far side exists.
+
 ---
 
 ## 7. Implementation plan
@@ -708,6 +712,8 @@ Four such assertions, one per method, plus one that `count.toggle()` is a compil
 
 **Manual.** `cargo run -p runtime` and click through both pages. The example change in step 11 is what makes this cheap.
 
+Lay the four out and the gap is visible: three of them prove one side of the boundary and one proves the other, and none of them crosses it. The Rust tests establish that the name exists in Rust and that a server-side write panics; the Vitest cases establish that a method of that name behaves correctly in the browser. Nothing in the project fails when the two names stop being the same word, which is why the manual click-through is not a formality here. It is the only step in the whole plan that exercises both halves at once.
+
 ---
 
 ## 9. Documentation plan
@@ -725,6 +731,8 @@ It becomes a line that names the new methods and says which contained type each 
 `crates/topcoat/docs/runtime.md` explains signals in prose at lines 62 through 99. The natural place is right after the event-handler section, as a short paragraph: `set` is the general write, and a few common updates have a shorter spelling. The existing teaching examples that use `set` (lines 93, 128) should mostly stay, because `set` remains the primitive being taught; the bind-attribute example at line 128 is the one place where `toggle` genuinely reads better.
 
 The root `README.md:75` also shows `open.set(!open.get())`. Leave it. Changing the front-page example is a separate editorial decision and invites bikeshedding on a PR that should be uncontroversial.
+
+The through-line of these three decisions is that documentation is where a vocabulary addition becomes visible or stays invisible, and the patch chooses visible in exactly one place. The vocabulary line has to change, because it is the specification of what the compiler accepts. The prose paragraph is where a reader learns the short forms exist at all. The front page keeps teaching `set`, and that is the right default: `set` is the primitive, the new methods are sugar over it, and a reader who learns the primitive first can derive the rest.
 
 ---
 
@@ -760,7 +768,7 @@ CI jobs that will run on the PR: `test`, `clippy`, `fmt`, `docs`, `features`, `w
 
 ### What the run produced
 
-Every command above was run against the finished branch. The outputs are quoted rather than summarised, because "the checks pass" is the kind of claim that is worth nothing without them.
+Every command above was run against the finished branch. The output is reproduced below, because "the checks pass" is the kind of claim that is worth nothing without it. Two runs print the same line dozens of times; those are counted rather than repeated, and the count is marked as a count.
 
 ```
 $ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -847,11 +855,11 @@ Everything up to here is evidence and inference from it. This section is neither
 
 **The weakest part of the request is `increment` and `decrement`.** `toggle` is defensible: booleans have exactly one interesting mutation, everyone outside Rust calls it `toggle`, and there is nothing to argue about. `push_str` is better than defensible, it is literally the standard-library name for the standard-library operation. But `increment` bakes a step of one into the name, and a step of one is a guess. Counters that move by one are common; counters that move by a configured step are not rare. The moment someone asks for `increment_by`, the vocabulary has two methods where `set(count.get() + n)` would have covered both, and the pair reads worse than the general form it sits beside. If I were the maintainer I would take `toggle` and `push_str` without hesitation and think for another minute about the numeric pair.
 
-There is a second thing about those two that is easy to miss. They work in floating point because the vocabulary's only number is `f64`, and the vocabulary's only number is `f64` because that is what JavaScript has. `count.increment()` on a value that is secretly a double is a small, permanent reminder that this is a Rust API shaped by a foreign runtime. Nothing is wrong with it. It is just worth noticing that a convenience method can quietly harden an accident into an API.
+There is a second thing about those two that is easy to miss, and it has a practical edge. They work in floating point because the vocabulary's only number is `f64`, and the vocabulary's only number is `f64` because that is what JavaScript has. As long as the operation is spelled `set(count.get() + 1.0)`, the reader can see the type they are working in and knows what to expect at the top of the integer range. Spelled `count.increment()`, the type disappears from the call site, and the first person to count past `2^53` will find out about the double the hard way. A convenience method does not only shorten a call; it hides whichever part of the type the short form leaves out, and here the part left out is the one that eventually bites.
 
 **On the long line, I would go B, then D, and let the sugar stay thin.** Sycamore's `set_fn` is the right next primitive: it is small, it needs nothing that does not already exist, and it turns "we need a method for that" into "write the expression". Mutable references, if they ever land, then subsume it. In that world, `toggle` and `push_str` survive as two-line conveniences defined in terms of the primitive, which is exactly what sugar should be. What I would avoid is the path where per-type methods keep accumulating for two years and the general primitive never gets built because the pressure for it was relieved one method at a time. This patch is worth doing; it is also the kind of patch that makes the more important work feel less urgent, and someone should say so out loud in the issue.
 
-**On the process, the constraint that surprised me was C7.** The committed bundle means a four-line TypeScript change is also a binary change to a checked-in artifact, reviewed by a diff nobody reads. That is a real cost paid on every runtime contribution, and it is the sort of thing that quietly deters outside contributors far more than the code does.
+**On the process, the constraint that surprised me was C7.** The committed bundle means a four-line TypeScript change is also a change to a generated artifact that ships in the same commit, and a reviewer has no way to check that artifact except by rebuilding it themselves. Section 15 records what the review of this patch actually consisted of, so the honest way to put it is this: the bundle is not verified by the review, it is verified by CI rebuilding it and diffing the result, which is the only reason committing it is safe at all. The cost then falls entirely on the contributor, who needs the right toolchain to produce a byte-identical build before they can open a pull request. That is a barrier the code itself never raises.
 
 ---
 
@@ -859,17 +867,17 @@ There is a second thing about those two that is easy to miss. They work in float
 
 The promise in section 0.1 was that this is not really an article about one framework. Here is the part that travels, stated without reference to any of the names above.
 
-**1. In a transliterating compiler, every identifier is an ABI.** If the tool copies your method name from one language into another without a mapping table, then that name is a binary interface with no linker checking it. Rename it on one side and you have shipped a runtime error that no build step can see. The practical rule: in such a system, do not let anyone argue about naming per language. There is one name. Write it down twice on purpose and test that both copies exist.
+**1. In a transliterating compiler, an identifier is a contract with no party to enforce it.** If the tool copies your method name from one language into another without a mapping table, the two copies are held together by nothing at all. A linker would catch a symbol that stopped matching; here there is no link step, no shared symbol table, and no point at which the two halves are ever compared. Rename one side and you have shipped a runtime error that no build step can see, in the one code path a server render never executes. The practical rule follows from where the enforcement is missing rather than from taste: do not let the two languages debate naming separately, and since nothing checks the match, spend a test on it, because a test is the only checker such a name is ever going to get.
 
 **2. A restricting type beats a rejecting compiler.** Faced with "only some operations translate", the tempting design is a whitelist inside the macro. The better one is a type that has only the operations that translate, because then the host language's type checker enforces your subset for free, error messages are ordinary ones, and the failure mode is a compile error instead of a runtime surprise. The cost is a parallel type hierarchy and a conversion layer. That cost is almost always worth paying when the alternative failure surfaces in production.
 
 **3. What you can express is bounded by what your weakest target can model.** Rust's `&mut` carries a statically known end of borrow. JavaScript has no such notion, so any API built on borrow-ends stops at the boundary. The general form: before designing an API for a multi-target system, list the host-language concepts your API depends on, then ask which of them the weakest target can actually represent. The ones it cannot are not implementation debt, they are the shape of the system.
 
-**4. When the borrow cannot end, replace the value.** Immutable value objects plus wholesale replacement is not a stylistic preference in this setting, it is the only mutation model that means the same thing on both sides. It also happens to give identity-based change detection for free. Reaching for immutability because it is fashionable is a coin flip; reaching for it because the other model is unrepresentable in your second target is engineering.
+**4. When the borrow cannot end, replace the value.** Immutable value objects plus wholesale replacement is not a stylistic preference in this setting, it is the only mutation model that means the same thing on both sides. It also happens to give identity-based change detection for free, which is worth noticing for what it is: not a bonus, but the same fact viewed from the other side. If every write produces a fresh object, then a pointer comparison is a complete change test, and the reactivity layer needs no equality of its own. An immutability chosen for style would give you that accident too, and would give it up the moment somebody added an in-place fast path for performance. An immutability forced by the second target cannot be given up, which is why it is safe to build the notification rule on top of it.
 
 **5. Sugar and primitive are not competitors, and the order matters.** Convenience methods are cheap and safe to add, which is precisely why they are dangerous: each one lowers the pressure for the general primitive that would have made all of them unnecessary. Ship the sugar if it is asked for, but say in the same breath which primitive it is standing in for, so that the debt is recorded rather than paid off in instalments forever.
 
-**6. The smallest change is the one that needs the most reading.** This patch is around a hundred and sixty-five lines, of which under a third is implementation, and getting to it required reading a compiler, a macro, a browser runtime and a CI configuration. That ratio is the norm, not an anomaly, for changes at an interface. Budget the reading, and be suspicious of any estimate for such a change that was produced without it.
+**6. The smallest change is the one that needs the most reading.** This patch is 234 lines, of which 72 are implementation, and getting to those 72 required reading a compiler, a macro, a browser runtime and a CI configuration. That ratio is the norm, not an anomaly, for changes at an interface. Budget the reading, and be suspicious of any estimate for such a change that was produced without it.
 
 ---
 
@@ -885,7 +893,7 @@ Release followed the same day: the release pull request merged at 18:05:41 and `
 
 None of the four questions in section 12 were answered. The follow-up issue for the mapping-closure primitive that section 5 recommended was not filed and does not exist; the only place that recommendation is now written down is the body of a merged pull request, which is not a place anybody reads. Nothing the patch touched has been modified since, while four larger features landed in the same window: the quiet around this corner of the code is not a project standing still.
 
-What this settles for the study is one finding, and it is negative. C1 says a method name here is an interface between two compilation targets, enforced by nothing except somebody writing the same word twice. The way this patch was accepted is the demonstration: nine green checks and a two-word approval, with no line-level review at any point. A patch that spelled the method one way in Rust and another way in TypeScript would have travelled the identical path and been released the same evening. Everything else the study claimed was preserved rather than tested. The expression compiler was not touched, the mutable-reference stub is still a stub, and the eight constraints stand where they stood, unchallenged by anybody but the author. Silence is not agreement with the reasoning. It is the absence of the event in which the reasoning could have been shown wrong.
+What this settles for the study is one finding, and it is negative. C1 says a method name here is an interface between two compilation targets, enforced by nothing except somebody writing the same word twice. The way this patch was accepted is the demonstration: nine green checks and a two-word approval, with no line-level review at any point. A patch that spelled the method one way in Rust and another way in TypeScript would have travelled the identical path and been released the same evening. Everything else the study claimed came through untouched, which is not the same thing as confirmed. The expression compiler was never opened, the mutable-reference stub is still a stub, and the eight constraints stand where they stood, unchallenged by anybody but the author. Silence is not agreement with the reasoning. It is the absence of the event in which the reasoning could have been shown wrong.
 
 ---
 
