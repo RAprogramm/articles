@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 844" width="900" height="844" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">One source text, two compilation targets</title>
+  <desc id="desc">A pipeline diagram. One Rust expression enters the expression compiler, which emits two things at once: a Rust token stream evaluated on the server, and a JavaScript string embedded in the page as a comment or attribute. Both converge into the initial HTML. In the browser, a scanner reads the markers, hydration turns them into surrogate instances, a registry maps ids to signals, a compiled handler writes back into the registry, and an effect re-runs to patch the DOM.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a656e"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5da430"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="884" height="828" rx="14" fill="#0e1012" stroke="#1f2428" stroke-width="1.5"/>
+
+  <text x="450" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#e8e8e6">One source text, two targets</text>
+  <text x="450" y="64" text-anchor="middle" font-size="12" fill="#9aa0a6">both branches are emitted by a single pass; nothing reconciles them afterwards</text>
+
+  <!-- source -->
+  <rect x="310" y="88" width="280" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="116" text-anchor="middle" font-size="14" fill="#e8e8e6">one Rust expression: <tspan font-family="ui-monospace, monospace" fill="#7bc950">$( ... )</tspan></text>
+
+  <line x1="450" y1="132" x2="450" y2="154" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- compiler -->
+  <rect x="330" y="156" width="240" height="44" rx="8" fill="#141c12" stroke="#5da430" stroke-width="1.5"/>
+  <text x="450" y="184" text-anchor="middle" font-size="14" font-weight="600" fill="#7bc950">expression compiler</text>
+
+  <!-- split -->
+  <path d="M450,200 V222 H230 V246" fill="none" stroke="#5da430" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <path d="M450,200 V222 H670 V246" fill="none" stroke="#5da430" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+
+  <!-- branch heads -->
+  <rect x="90" y="248" width="280" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="230" y="276" text-anchor="middle" font-size="14" fill="#e8e8e6">Rust token stream</text>
+
+  <rect x="530" y="248" width="280" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="670" y="276" text-anchor="middle" font-size="14" fill="#e8e8e6">JavaScript string</text>
+
+  <line x1="230" y1="292" x2="230" y2="318" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="670" y1="292" x2="670" y2="318" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- branch tails -->
+  <rect x="90" y="320" width="280" height="52" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="230" y="351" text-anchor="middle" font-size="13" fill="#9aa0a6">evaluated on the server</text>
+
+  <rect x="530" y="320" width="280" height="52" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="670" y="343" text-anchor="middle" font-size="13" fill="#9aa0a6">embedded in the page</text>
+  <text x="670" y="360" text-anchor="middle" font-size="11" fill="#6b7178">(comment or attribute)</text>
+
+  <!-- join -->
+  <path d="M230,372 V392 H450" fill="none" stroke="#5a656e" stroke-width="1.5"/>
+  <path d="M670,372 V392 H450" fill="none" stroke="#5a656e" stroke-width="1.5"/>
+  <line x1="450" y1="392" x2="450" y2="410" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="310" y="412" width="280" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="440" text-anchor="middle" font-size="14" fill="#e8e8e6">initial HTML</text>
+
+  <line x1="450" y1="456" x2="450" y2="480" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- browser -->
+  <rect x="60" y="482" width="780" height="342" rx="12" fill="#0b0d0f" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="82" y="506" font-size="11" letter-spacing="1.6" fill="#6b7178">BROWSER</text>
+
+  <rect x="250" y="518" width="400" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="543" text-anchor="middle" font-size="13" fill="#e8e8e6">scanner reads the markers</text>
+  <line x1="450" y1="558" x2="450" y2="578" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="580" width="400" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="605" text-anchor="middle" font-size="13" fill="#e8e8e6">hydration: surrogate instances</text>
+  <line x1="450" y1="620" x2="450" y2="640" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="642" width="400" height="40" rx="8" fill="#141c12" stroke="#5da430" stroke-width="1.5"/>
+  <text x="450" y="667" text-anchor="middle" font-size="13" fill="#7bc950">registry: id -&gt; signal</text>
+  <line x1="450" y1="682" x2="450" y2="702" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="704" width="400" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="729" text-anchor="middle" font-size="13" fill="#e8e8e6">compiled handler</text>
+
+  <!-- write-back -->
+  <path d="M650,724 H712 V662 H654" fill="none" stroke="#5da430" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-accent)"/>
+  <text x="722" y="697" font-size="11" fill="#7bc950">writes</text>
+
+  <line x1="450" y1="744" x2="450" y2="764" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="766" width="400" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="791" text-anchor="middle" font-size="13" fill="#e8e8e6">effect re-runs -&gt; DOM patched</text>
+</svg>

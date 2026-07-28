@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 844" width="900" height="844" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">Один исходный текст, две цели компиляции</title>
+  <desc id="desc">Схема конвейера. Одно выражение Rust попадает в компилятор выражений, который порождает сразу две вещи: поток токенов Rust, вычисляемый на сервере, и строку JavaScript, встраиваемую в страницу комментарием или атрибутом. Обе ветви сходятся в исходный HTML. В браузере сканер читает маркеры, гидратация превращает их в экземпляры суррогатов, реестр отображает идентификатор в сигнал, скомпилированный обработчик пишет обратно в реестр, а эффект переисполняется и правит DOM.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a656e"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5da430"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="884" height="828" rx="14" fill="#0e1012" stroke="#1f2428" stroke-width="1.5"/>
+
+  <text x="450" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#e8e8e6">Один исходный текст, две цели</text>
+  <text x="450" y="64" text-anchor="middle" font-size="12" fill="#9aa0a6">обе ветви порождены одним проходом; ничто не сверяет их потом</text>
+
+  <!-- источник -->
+  <rect x="290" y="88" width="320" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="116" text-anchor="middle" font-size="14" fill="#e8e8e6">одно выражение Rust: <tspan font-family="ui-monospace, monospace" fill="#7bc950">$( ... )</tspan></text>
+
+  <line x1="450" y1="132" x2="450" y2="154" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- компилятор -->
+  <rect x="320" y="156" width="260" height="44" rx="8" fill="#141c12" stroke="#5da430" stroke-width="1.5"/>
+  <text x="450" y="184" text-anchor="middle" font-size="14" font-weight="600" fill="#7bc950">компилятор выражений</text>
+
+  <!-- развилка -->
+  <path d="M450,200 V222 H230 V246" fill="none" stroke="#5da430" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <path d="M450,200 V222 H670 V246" fill="none" stroke="#5da430" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+
+  <!-- головы ветвей -->
+  <rect x="80" y="248" width="300" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="230" y="276" text-anchor="middle" font-size="14" fill="#e8e8e6">поток токенов Rust</text>
+
+  <rect x="520" y="248" width="300" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="670" y="276" text-anchor="middle" font-size="14" fill="#e8e8e6">строка JavaScript</text>
+
+  <line x1="230" y1="292" x2="230" y2="318" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="670" y1="292" x2="670" y2="318" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- хвосты ветвей -->
+  <rect x="80" y="320" width="300" height="52" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="230" y="351" text-anchor="middle" font-size="13" fill="#9aa0a6">вычисляется на сервере</text>
+
+  <rect x="520" y="320" width="300" height="52" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="670" y="343" text-anchor="middle" font-size="13" fill="#9aa0a6">встроена в страницу</text>
+  <text x="670" y="360" text-anchor="middle" font-size="11" fill="#6b7178">(комментарий или атрибут)</text>
+
+  <!-- слияние -->
+  <path d="M230,372 V392 H450" fill="none" stroke="#5a656e" stroke-width="1.5"/>
+  <path d="M670,372 V392 H450" fill="none" stroke="#5a656e" stroke-width="1.5"/>
+  <line x1="450" y1="392" x2="450" y2="410" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="310" y="412" width="280" height="44" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="440" text-anchor="middle" font-size="14" fill="#e8e8e6">исходный HTML</text>
+
+  <line x1="450" y1="456" x2="450" y2="480" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- браузер -->
+  <rect x="60" y="482" width="780" height="342" rx="12" fill="#0b0d0f" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="82" y="506" font-size="11" letter-spacing="1.6" fill="#6b7178">БРАУЗЕР</text>
+
+  <rect x="230" y="518" width="440" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="543" text-anchor="middle" font-size="13" fill="#e8e8e6">сканер читает маркеры</text>
+  <line x1="450" y1="558" x2="450" y2="578" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="580" width="440" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="605" text-anchor="middle" font-size="13" fill="#e8e8e6">гидратация: экземпляры суррогатов</text>
+  <line x1="450" y1="620" x2="450" y2="640" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="642" width="440" height="40" rx="8" fill="#141c12" stroke="#5da430" stroke-width="1.5"/>
+  <text x="450" y="667" text-anchor="middle" font-size="13" fill="#7bc950">реестр: идентификатор -&gt; сигнал</text>
+  <line x1="450" y1="682" x2="450" y2="702" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="704" width="440" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="729" text-anchor="middle" font-size="13" fill="#e8e8e6">скомпилированный обработчик</text>
+
+  <!-- запись обратно -->
+  <path d="M670,724 H722 V662 H674" fill="none" stroke="#5da430" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-accent)"/>
+  <text x="732" y="697" font-size="11" fill="#7bc950">пишет</text>
+
+  <line x1="450" y1="744" x2="450" y2="764" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="766" width="440" height="40" rx="8" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="450" y="791" text-anchor="middle" font-size="13" fill="#e8e8e6">эффект переисполняется -&gt; правка DOM</text>
+</svg>
