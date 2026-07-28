@@ -8,9 +8,9 @@ case: tokio-rs/topcoat#175
 status: implemented
 created: 2026-07-27
 updated: 2026-07-28
-words: 13690
+words: 13849
 code_lines: 197
-reading_minutes: 73
+reading_minutes: 74
 tags: [rust, api-design, compilers, reactivity, javascript]
 translations: [ru]
 ---
@@ -20,7 +20,7 @@ translations: [ru]
 > **Category:** API design.
 > **Subject:** how the shape of a write API for reactive state is decided by the compilation model underneath it, not by taste.
 > **Case material:** [tokio-rs/topcoat](https://github.com/tokio-rs/topcoat), issue [#175](https://github.com/tokio-rs/topcoat/issues/175), "add utility methods for signals with primitive types".
-> **Length:** 13690 words, 197 lines of code. Reading time about 73 minutes; about 10 for the shortest path in 0.2.
+> **Length:** 13849 words, 197 lines of code. Reading time about 74 minutes; about 10 for the shortest path in 0.2.
 
 A four-line issue: `Signal<bool>` could have a `.toggle()`. A five-minute change, unless you happen to know that the expression holding that call is compiled twice, once into Rust and once into JavaScript, out of the same piece of source text, and that nothing in the build ever checks that the two halves agree on the name. What follows is what had to be read before 72 lines could be written with any confidence, why three of the four obvious designs are unavailable before a line of code exists, and what happened when the patch was accepted on a two-word review.
 
@@ -291,6 +291,8 @@ It is tempting to read that as "somebody was lazy". It is worth working out why 
 In Rust, `&mut x` is a loan with a *statically known end*. The compiler knows exactly where the borrow stops, and that is the moment a write-back could be scheduled. Translate that expression to JavaScript and the end of the borrow disappears: there is no destructor, no scope exit hook, no way for the runtime to notice that the caller has finished mutating. So `deref_mut` would have to return something the caller keeps mutating, and the signal would have to guess when to notify subscribers.
 
 There are only three ways out of that, and each is a real project. Return a proxy and trap every write on it, which means the surrogate classes stop being plain value objects. Require an explicit commit step, which means the Rust side no longer looks like Rust. Or write back eagerly on every operation, which multiplies notifications: nothing is deduplicated, so one logical mutation expressed as several operations wakes every subscriber several times.
+
+![Two timelines and three consequences. On the left a mutable borrow in Rust runs from the reference being taken, through the mutations, to an end the compiler knows statically, which is where a write-back into the signal can be scheduled. On the right the same borrow after translation into JavaScript: the reference and the mutations carry over, the end does not, because there is no destructor and no scope exit for the runtime to notice. Below, the three ways out and what each costs: a proxy that traps every write, at the price of surrogates no longer being plain value objects; an explicit commit step, at the price of the Rust side not looking like Rust; and eager write-back on every operation, at the price of one logical change waking subscribers several times. The closing line: while a borrow cannot end, a wholly replaceable value object is the only mutation model that means the same thing in both languages.](signal-mutation-api-under-dual-compilation-borrow.svg)
 
 That is why C3 below is not a bug report but a boundary. And it is also why the immutability of the surrogates in C4 is not an accident: **in the absence of a borrow that ends, a value object that is replaced wholesale is the only mutation model that means the same thing in both languages without a project of its own.** Once you see that, the shape of the answer in section 5 is almost forced.
 

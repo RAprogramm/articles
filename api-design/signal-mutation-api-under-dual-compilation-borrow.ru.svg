@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 524" width="900" height="524" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">Конец заимствования не переживает перевода</title>
+  <desc id="desc">Схема из двух панелей и трёх следствий. Слева время жизни изменяемого заимствования в Rust: ссылка берётся, значение правится, и заимствование заканчивается в точке, известной компилятору статически, — именно туда планируется запись обратно в сигнал. Справа то же самое после перевода в JavaScript: начало и правки переносятся, а конца нет, потому что в целевом языке нет ни деструктора, ни крючка на выходе из области видимости, и рантайм не может узнать, что вызывающий закончил менять значение. Внизу три выхода из положения, и каждый есть отдельный проект: посредник, перехватывающий каждую запись, лишает суррогаты свойства быть простыми объектами-значениями; явный шаг фиксации ломает вид Rust на стороне Rust; жадная запись на каждой операции будит подписчиков по нескольку раз на одно логическое изменение. Отсюда вывод: пока заимствование не может закончиться, единственная модель изменения, означающая одно и то же с обеих сторон, — заменять значение целиком.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a656e"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="884" height="508" rx="14" fill="#0e1012" stroke="#1f2428" stroke-width="1.5"/>
+
+  <text x="450" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#e8e8e6">Конец заимствования не переживает перевода</text>
+  <text x="450" y="64" text-anchor="middle" font-size="12" fill="#9aa0a6">то, на чём держится запись через изменяемую ссылку, в целевом языке просто отсутствует</text>
+
+  <!-- Rust panel -->
+  <rect x="32" y="88" width="400" height="196" rx="10" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="56" y="116" font-size="13" font-weight="700" fill="#e8e8e6">Rust</text>
+  <text x="56" y="136" font-size="12" fill="#9aa0a6">у заимствования есть конец, и компилятор его знает</text>
+
+  <line x1="56" y1="186" x2="408" y2="186" stroke="#5a656e" stroke-width="1.5"/>
+  <line x1="72" y1="176" x2="72" y2="196" stroke="#6b7178" stroke-width="1.5"/>
+  <line x1="216" y1="176" x2="216" y2="196" stroke="#6b7178" stroke-width="1.5"/>
+  <line x1="376" y1="170" x2="376" y2="202" stroke="#7bc950" stroke-width="2.5"/>
+
+  <text x="72" y="166" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="#e8e8e6">&amp;mut v</text>
+  <text x="216" y="166" text-anchor="middle" font-size="11" fill="#9aa0a6">правки</text>
+  <text x="376" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#7bc950">конец</text>
+
+  <rect x="56" y="216" width="352" height="48" rx="8" fill="#141c12" stroke="#2f4426" stroke-width="1.5"/>
+  <text x="72" y="238" font-size="12" fill="#e8e8e6">Точка известна статически, поэтому именно сюда</text>
+  <text x="72" y="256" font-size="12" fill="#e8e8e6">можно запланировать запись обратно в сигнал.</text>
+
+  <!-- JavaScript panel -->
+  <rect x="468" y="88" width="400" height="196" rx="10" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="492" y="116" font-size="13" font-weight="700" fill="#e8e8e6">JavaScript</text>
+  <text x="492" y="136" font-size="12" fill="#9aa0a6">переносятся начало и правки, конец не переносится</text>
+
+  <line x1="492" y1="186" x2="844" y2="186" stroke="#5a656e" stroke-width="1.5"/>
+  <line x1="508" y1="176" x2="508" y2="196" stroke="#6b7178" stroke-width="1.5"/>
+  <line x1="652" y1="176" x2="652" y2="196" stroke="#6b7178" stroke-width="1.5"/>
+  <line x1="812" y1="170" x2="812" y2="202" stroke="#6b7178" stroke-width="2.5" stroke-dasharray="4 4"/>
+
+  <text x="508" y="166" text-anchor="middle" font-size="11" fill="#e8e8e6">ссылка</text>
+  <text x="652" y="166" text-anchor="middle" font-size="11" fill="#9aa0a6">правки</text>
+  <text x="812" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7178">?</text>
+
+  <rect x="492" y="216" width="352" height="48" rx="8" fill="#0b0d0f" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="508" y="238" font-size="12" fill="#e8e8e6">Ни деструктора, ни выхода из области видимости:</text>
+  <text x="508" y="256" font-size="12" fill="#e8e8e6">узнать, что вызывающий закончил, нечем.</text>
+
+  <line x1="450" y1="300" x2="450" y2="322" stroke="#5a656e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="450" y="316" text-anchor="end" font-size="11" fill="#6b7178" dx="-12">выходов ровно три, и каждый — отдельный проект</text>
+
+  <!-- three ways out -->
+  <rect x="32" y="332" width="268" height="96" rx="10" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="52" y="356" font-size="12" font-weight="700" fill="#e8e8e6">Посредник</text>
+  <text x="52" y="378" font-size="11" fill="#9aa0a6">перехватывать каждую запись</text>
+  <text x="52" y="400" font-size="11" fill="#9aa0a6">Цена: суррогаты перестают быть</text>
+  <text x="52" y="416" font-size="11" fill="#9aa0a6">простыми объектами-значениями.</text>
+
+  <rect x="316" y="332" width="268" height="96" rx="10" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="336" y="356" font-size="12" font-weight="700" fill="#e8e8e6">Явная фиксация</text>
+  <text x="336" y="378" font-size="11" fill="#9aa0a6">вызывающий сам говорит «готово»</text>
+  <text x="336" y="400" font-size="11" fill="#9aa0a6">Цена: сторона Rust перестаёт</text>
+  <text x="336" y="416" font-size="11" fill="#9aa0a6">выглядеть как Rust.</text>
+
+  <rect x="600" y="332" width="268" height="96" rx="10" fill="#14171a" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="620" y="356" font-size="12" font-weight="700" fill="#e8e8e6">Жадная запись</text>
+  <text x="620" y="378" font-size="11" fill="#9aa0a6">писать обратно на каждой операции</text>
+  <text x="620" y="400" font-size="11" fill="#9aa0a6">Цена: одно изменение будит</text>
+  <text x="620" y="416" font-size="11" fill="#9aa0a6">подписчиков по нескольку раз.</text>
+
+  <rect x="32" y="444" width="836" height="56" rx="10" fill="#141c12" stroke="#2f4426" stroke-width="1.5"/>
+  <text x="450" y="468" text-anchor="middle" font-size="12" fill="#e8e8e6">Пока заимствование не может закончиться, целиком заменяемый объект-значение — единственная модель изменения,</text>
+  <text x="450" y="488" text-anchor="middle" font-size="12" fill="#e8e8e6">которая означает одно и то же в обоих языках и не требует отдельного проекта.</text>
+</svg>
